@@ -1,0 +1,20 @@
+# Render Blueprint: one free static site, built from this repo.
+# Render: New > Blueprint > pick this repo. The Node version comes from .node-version.
+services:
+  - type: web
+    runtime: static
+    name: vinod-portfolio
+    # dev dependencies (TypeScript, Vite) are needed to build
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    headers:
+      # Vite puts a content hash in every file name under /assets, so they never change
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
