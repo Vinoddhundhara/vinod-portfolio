@@ -36,10 +36,8 @@ function lay(lines: string[], gap: number): Layout {
   })
   return { items, total, height }
 }
-/** One line on wide screens; on phones VIN over the capsule and D, twice the size. */
-const ROW = lay(['VINOD'], 0)
-const STACK = lay(['VIN', 'OD'], 0.16)
-const LAYOUT = ROW
+/** VINOD on one line at every size: on a phone the whole name shrinks to fit the width. */
+const LAYOUT = lay(['VINOD'], 0)
 
 function letterGeometry(g: Glyph) {
   const shapes = g.polys.map(([outer, ...holes]) => {
@@ -105,8 +103,8 @@ export function Wordmark({ place }: { place: 'hero' | 'end' }) {
   const capsule = useMemo(() => { const g = new CapsuleGeometry(CAP.h / 2, CAP.w - CAP.h, 24, 72); g.rotateZ(Math.PI / 2); g.scale(1, 1, 0.7); return g }, [])
   const pearl = useMemo(() => new SphereGeometry(0.29, 48, 32), [])
   const pearlMat = useMemo(() => new MeshPhysicalMaterial({ color: '#3b62ff', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.25, sheen: 0.6, sheenColor: '#bcd0ff' }), [])
-  const sils = useMemo(() => ({ row: silhouette(ROW), stack: silhouette(STACK) }), [])
-  const shadeMat = useMemo(() => underlay(new MeshBasicMaterial({ map: sils.row.texture, opacity: 0, toneMapped: false })), [sils])
+  const sil = useMemo(() => silhouette(LAYOUT), [])
+  const shadeMat = useMemo(() => underlay(new MeshBasicMaterial({ map: sil.texture, opacity: 0, toneMapped: false })), [sil])
   const state = useMemo(() => ({
     box: { x: 0, y: 0, w: 0, h: 0 } as Box,
     letters: LAYOUT.items.map((): Letter => ({ rx: { x: 0, v: 0 }, ry: { x: 0, v: 0 }, spin: 0, z: { x: 0, v: 0 }, hop: -9 })),
@@ -133,10 +131,7 @@ export function Wordmark({ place }: { place: 'hero' | 'end' }) {
     group.current.visible = show
     if (!show) return
     const b = toWorld(r, size.width, size.height, state.box)
-    // The page decides the shape: a tall box means two lines.
-    const stacked = r.width / r.height < 3
-    const L = stacked ? STACK : ROW
-    const sil = stacked ? sils.stack : sils.row
+    const L = LAYOUT
     const s = b.w / L.total
     group.current.position.set(b.x, b.y, 0)
     group.current.scale.setScalar(s)
@@ -177,7 +172,8 @@ export function Wordmark({ place }: { place: 'hero' | 'end' }) {
         const cx = r.left + r.width / 2 + it.cx * s * U
         const follow = live.touched && !calm ? Math.max(-1, Math.min(1, (live.client.x - cx) / (CAP.w * s * U * 0.9))) : 0
         const aim = t - state.wave < 2.4 ? state.side : follow
-        spring(state.knob, aim * 0.36, dt, 60, 0.25)
+        // How far the pearl can slide: half the capsule's straight part.
+        spring(state.knob, aim * (CAP.w - CAP.h) / 2, dt, 60, 0.25)
         const drop = calm ? 0 : (1 - ease.out(clamp01((intro - 0.62) / 0.3))) * 1.1
         spring(state.knobY, 0, dt, 140, 0.55)
         knob.current.position.set(state.knob.x, drop + state.knobY.x * 0.1, 0)
@@ -193,7 +189,6 @@ export function Wordmark({ place }: { place: 'hero' | 'end' }) {
     shadeMat.opacity = 0.3 * settled
     sh.position.set(0.035, -0.12, 0)
     sh.scale.set(sil.w, sil.h, 1)
-    if (shadeMat.map !== sil.texture) shadeMat.map = sil.texture
 
     // A light passes across the name once it is whole again.
     const sw = (t - state.sweepAt) / 1.7
@@ -228,4 +223,3 @@ export function Wordmark({ place }: { place: 'hero' | 'end' }) {
   )
 }
 
-export const WORD_RATIO = { row: ROW.total / ROW.height, stack: STACK.total / STACK.height }

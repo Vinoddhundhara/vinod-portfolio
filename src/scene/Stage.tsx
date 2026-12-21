@@ -65,8 +65,9 @@ function Ready() {
 
 export default function Stage() {
   const quality = useStore((s) => s.quality)
-  const [dpr, setDpr] = useState(() => Math.min(devicePixelRatio, quality === 'high' ? 2 : 1.5))
-  const max = quality === 'high' ? 2 : 1.5
+  // Phones have small screens and sharp displays: at 1.5 the letters looked soft and jagged, so they get 2.
+  const max = quality === 'high' || innerWidth < 768 ? 2 : 1.5
+  const [dpr, setDpr] = useState(() => Math.min(devicePixelRatio, max))
   return (
     <Canvas
       className="stage"

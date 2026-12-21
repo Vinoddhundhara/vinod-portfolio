@@ -269,7 +269,7 @@ export function drawKey(c: C, id: string, t: number, a: number) {
   c.restore()
   c.save()
   c.scale(S / 256, S / 256)
-  text(c, KEY_LABEL[id], 128, 206, 31, { weight: 700, align: 'center', color: ink })
+  text(c, KEY_LABEL[id], 128, 210, 38, { weight: 700, align: 'center', color: ink })
   c.restore()
 }
 

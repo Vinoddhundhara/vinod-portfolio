@@ -82,7 +82,8 @@ export function Backdrop() {
     u.uB.value.copy(cols[i][2]).lerp(cols[i + 1][2], f)
     u.uPa.value.set(a[3] + (b[3] - a[3]) * f, a[4] + (b[4] - a[4]) * f)
     u.uPb.value.set(a[5] + (b[5] - a[5]) * f, a[6] + (b[6] - a[6]) * f)
-    u.uGrid.value = a[7] + (b[7] - a[7]) * f
+    // The column guides belong to the wide layout; on a phone they only cut through the words.
+    u.uGrid.value = size.width < 768 ? 0 : a[7] + (b[7] - a[7]) * f
     // An open project tints the light with its own colours.
     const p = useStore.getState().project
     if (p !== null) { const tone = projectTones[projects[p].id]; tint.a.set(tone.glow); tint.b.set(tone.a) }

@@ -10,7 +10,7 @@ import { Decode } from './reveal'
 export function Wordmark({ id }: { id: string }) {
   return (
     <div className="wordmark" ref={anchor(id)} aria-hidden>
-      <span>V</span><span>I</span><span>N</span><b className="br" /><span className="cap" /><span>D</span>
+      <span>V</span><span>I</span><span>N</span><span className="cap" /><span>D</span>
     </div>
   )
 }

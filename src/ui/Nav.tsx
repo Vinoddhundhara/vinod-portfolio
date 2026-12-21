@@ -78,9 +78,13 @@ export function Nav() {
                 </a>
               ))}
             </motion.nav>
+          ) : narrow && section === 0 ? (
+            <motion.span key="name" className="island-name" initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(6px)' }} transition={{ duration: 0.35 }}>
+              Vinod Dhundhara
+            </motion.span>
           ) : (
             <motion.span key="now" className="island-now" initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(6px)' }} transition={{ duration: 0.35 }} aria-live="polite">
-              <svg className="ring" viewBox="0 0 24 24" aria-hidden>
+              <svg className="progress-ring" viewBox="0 0 24 24" aria-hidden>
                 <circle cx="12" cy="12" r="9" stroke="rgb(12 24 70 / .12)" />
                 <circle ref={ring} cx="12" cy="12" r="9" stroke="var(--color-accent)" pathLength={1} strokeDasharray="1" strokeDashoffset="1" strokeLinecap="round" />
               </svg>
@@ -100,7 +104,10 @@ export function Nav() {
 
       <AnimatePresence>
         {menu && narrow && (
-          <motion.nav id="sheet" className="sheet glass" aria-label="Sections" initial={{ opacity: 0, y: -16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12, scale: 0.98 }} transition={spring}>
+          <motion.div key="scrim" className="scrim" onClick={() => set({ menu: false })} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} aria-hidden />
+        )}
+        {menu && narrow && (
+          <motion.nav key="sheet" id="sheet" className="sheet glass" aria-label="Sections" initial={{ opacity: 0, y: -16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12, scale: 0.98 }} transition={spring}>
             {SECTIONS.slice(1).map((s, i) => (
               <motion.a key={s.id} className="big" href={`#${s.id}`} onClick={go(s.id)} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: 0.04 * i }} aria-current={section === i + 1 ? 'location' : undefined}>
                 {s.label}<span>{s.n}</span>

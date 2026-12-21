@@ -11,7 +11,8 @@ const TINTS = ['#ffffff', '#ffffff', '#ffffff', '#dfe8ff', '#e8defc', '#cfe0ff',
 export function Motes() {
   const { size } = useThree()
   const quality = useStore((s) => s.quality)
-  const count = quality === 'high' ? 64 : 34
+  // A phone screen is small: a few beads read as sparkle, more read as clutter over the words.
+  const count = size.width < 768 ? 16 : quality === 'high' ? 64 : 34
   const mesh = useRef<InstancedMesh>(null!)
   const geo = useMemo(() => new SphereGeometry(1, 20, 14), [])
   const mat = useMemo(() => new MeshPhysicalMaterial({ roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06, iridescence: 0.7, iridescenceIOR: 1.3, iridescenceThicknessRange: [120, 420], envMapIntensity: 1.35 }), [])
