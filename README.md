@@ -2,6 +2,8 @@
 
 Interactive 3D portfolio of Vinod Dhundhara, Full Stack Developer from Sirsa, Haryana.
 
+**Live:** [vinod-portfolio-ntds.onrender.com](https://vinod-portfolio-ntds.onrender.com)
+
 ![The VINOD wordmark in 3D, with a glass capsule as the O](docs/screenshots/hero.jpg)
 
 ## Features
